@@ -13,8 +13,5 @@
   "devDependencies": {
     "express": "^5.2.1",
     "vercel": "^39.0.0"
-  },
-  "dependencies": {
-    "yahoo-finance2": "^2.11.3"
   }
 }
