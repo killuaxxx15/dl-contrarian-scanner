@@ -7,28 +7,31 @@ export default async function handler(req, res) {
   }
 
   try {
-    // 800 trading days ≈ 3.2 calendar years
     const endDate = new Date();
     const startDate = new Date();
     startDate.setFullYear(startDate.getFullYear() - 4);
 
-    const result = await yahooFinance.historical(ticker, {
+    const result = await yahooFinance.chart(ticker, {
       period1: startDate.toISOString().slice(0, 10),
       period2: endDate.toISOString().slice(0, 10),
       interval: '1d',
-    });
+    }, { validateResult: false });
 
-    if (!result || result.length < 50) {
-      return res.status(404).json({ error: 'Insufficient history for ' + ticker });
+    const quotes = result?.quotes;
+    if (!quotes || quotes.length < 50) {
+      return res.status(404).json({ error: `Insufficient data for ${ticker}` });
     }
 
-    const data = result
-      .filter(r => r.close != null)
+    const data = quotes
+      .filter(q => q.close != null)
       .slice(-800)
-      .map(r => ({ date: r.date.toISOString().slice(0, 10), close: r.close }));
+      .map(q => ({
+        date: new Date(q.date).toISOString().slice(0, 10),
+        close: q.close,
+      }));
 
     res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=600');
-    return res.json({ ticker: ticker.toUpperCase(), data });
+    return res.json({ ticker: ticker.toUpperCase(), source: 'yahoo', data });
   } catch (err) {
     return res.status(502).json({ error: err.message });
   }
