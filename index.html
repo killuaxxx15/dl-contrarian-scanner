@@ -70,34 +70,6 @@
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
 
-  .mode-banner {
-    background: var(--bg-card);
-    border: 1px solid var(--rule);
-    border-left: 3px solid var(--olive);
-    padding: 12px 18px;
-    margin-bottom: 28px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12px;
-    color: var(--ink-soft);
-    gap: 16px;
-  }
-  .mode-banner.live { border-left-color: var(--sage); }
-  .mode-banner button {
-    background: transparent;
-    border: 1px solid var(--ink-mute);
-    color: var(--ink-soft);
-    padding: 5px 14px;
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: all 0.15s;
-    white-space: nowrap;
-  }
-  .mode-banner button:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
   .composites { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; }
 
@@ -383,11 +355,6 @@
     <p class="lede">Mechanical price-based screen for Stage 1 basing setups across an ETF universe. Three conditions checked: drawdown depth, time since last 252-day low, and 6-month range compression. No interpretation — every signal in this dashboard shows how it scores.</p>
   </header>
 
-  <div class="mode-banner" id="modeBanner">
-    <div><b id="modeText">LIVE MODE</b> · fetching from Yahoo Finance via /api/prices. Falls back to mock data if the API is unavailable.</div>
-    <button id="toggleMode">Switch to Demo</button>
-  </div>
-
   <!-- Tabs -->
   <div class="tabs">
     <button class="tab active" data-tab="dashboard">Dashboard</button>
@@ -644,8 +611,6 @@
 </div>
 
 <script>
-let USE_LIVE_DATA = true;
-
 const DEFAULT_UNIVERSE = [
   { t: 'SPY', n: 'S&P 500' }, { t: 'QQQ', n: 'Nasdaq 100' },
   { t: 'IWM', n: 'Russell 2000' }, { t: 'DIA', n: 'Dow Jones' },
@@ -674,154 +639,15 @@ const DEFAULT_UNIVERSE = [
   { t: 'DBA', n: 'Agriculture' }, { t: 'TLT', n: '20+ Year Treasuries' },
 ];
 
-// Mock price scenarios for demo mode
-const SCENARIOS = {
-  'KWEB': 'contrarian', 'XBI': 'contrarian', 'EWZ': 'contrarian',
-  'TAN': 'contrarian', 'TLT': 'contrarian', 'UNG': 'contrarian', 'TUR': 'contrarian',
-  'EZA': 'partial', 'XOP': 'partial', 'LIT': 'partial',
-  'EWW': 'partial', 'IBB': 'partial', 'XLRE': 'partial',
-  'SPY': 'uptrend', 'QQQ': 'uptrend', 'SMH': 'uptrend', 'XLK': 'uptrend',
-  'GLD': 'uptrend', 'XLF': 'uptrend', 'XLC': 'uptrend', 'DIA': 'uptrend',
-  'EWG': 'uptrend', 'EWY': 'uptrend', 'EWT': 'uptrend', 'INDA': 'uptrend',
-  'XLI': 'uptrend', 'ITA': 'uptrend', 'XLY': 'uptrend',
-  'FXI': 'declining', 'URA': 'declining', 'XME': 'declining',
-};
-
-function seededRandom(seed) {
-  let s = seed;
-  return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
-}
-
-function generateMockPrices(ticker) {
-  const scenario = SCENARIOS[ticker] || 'normal';
-  let seed = 0;
-  for (let i = 0; i < ticker.length; i++) seed += ticker.charCodeAt(i) * (i + 1);
-  const rand = seededRandom(seed);
-  const N = 800;
-  const prices = [];
-  let price = 100 + rand() * 100;
-  for (let i = 0; i < N; i++) {
-    let drift, vol;
-    if (scenario === 'contrarian') {
-      if (i < 200) { drift = 0.0008; vol = 0.012; }
-      else if (i < 450) { drift = -0.0028; vol = 0.022; }
-      else if (i < 600) { drift = -0.0005; vol = 0.014; }
-      else { drift = 0.0001; vol = 0.008; }
-    } else if (scenario === 'partial') {
-      if (i < 250) { drift = 0.0006; vol = 0.013; }
-      else if (i < 550) { drift = -0.0022; vol = 0.020; }
-      else if (i < 720) { drift = -0.0003; vol = 0.018; }
-      else { drift = 0.0002; vol = 0.014; }
-    } else if (scenario === 'uptrend') {
-      drift = 0.0010 + rand() * 0.0005;
-      vol = 0.010 + rand() * 0.004;
-    } else if (scenario === 'declining') {
-      if (i < 200) { drift = 0.0005; vol = 0.013; }
-      else if (i < 600) { drift = -0.0015; vol = 0.020; }
-      else { drift = -0.0020; vol = 0.024; }
-    } else {
-      drift = -0.0001 + rand() * 0.0006;
-      vol = 0.012 + rand() * 0.006;
-    }
-    const u1 = rand() || 0.0001;
-    const u2 = rand();
-    const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
-    const ret = drift + vol * z;
-    price = price * (1 + ret);
-    if (price < 5) price = 5;
-    prices.push({ close: price });
-  }
-  return prices;
-}
-
-async function fetchWithTimeout(url, timeoutMs = 12000) {
-  const controller = new AbortController();
-  const id = setTimeout(() => controller.abort(), timeoutMs);
+async function fetchPrices(ticker) {
   try {
-    const res = await fetch(url, { signal: controller.signal });
-    clearTimeout(id);
-    return res;
-  } catch (e) {
-    clearTimeout(id);
-    throw e;
-  }
-}
-
-// Parse different proxy/source shapes into [{date, close}, ...]
-function parsePriceResponse(text) {
-  if (!text || text.length < 50) return null;
-  const trimmed = text.trim();
-
-  // JSON branch
-  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
-    let data;
-    try { data = JSON.parse(trimmed); } catch (e) { return null; }
-
-    // Yahoo Finance v8 shape: data.chart.result[0]
-    if (data && data.chart && data.chart.result && data.chart.result[0]) {
-      const result = data.chart.result[0];
-      const ts = result.timestamp || [];
-      const adjArr = result.indicators?.adjclose?.[0]?.adjclose || [];
-      const closeArr = result.indicators?.quote?.[0]?.close || [];
-      const series = adjArr.length ? adjArr : closeArr;
-      const rows = ts.map((t, i) => ({
-        date: new Date(t * 1000).toISOString().slice(0, 10),
-        close: parseFloat(series[i])
-      })).filter(r => !isNaN(r.close) && r.close > 0);
-      return rows.length >= 100 ? rows.slice(-800) : null;
-    }
-
-    // Generic shapes: array, or object with .prices / .data / .results
-    const arr = Array.isArray(data) ? data : (data.prices || data.data || data.results || []);
-    if (Array.isArray(arr) && arr.length) {
-      const rows = arr.map(d => ({
-        date: d.date || d.Date || d.timestamp || d.t,
-        close: parseFloat(d.close ?? d.Close ?? d.adjClose ?? d.adj_close ?? d.c)
-      })).filter(r => !isNaN(r.close) && r.close > 0);
-      return rows.length >= 100 ? rows.slice(-800) : null;
-    }
-
+    const res = await fetch(`/api/prices?ticker=${encodeURIComponent(ticker)}`);
+    const json = await res.json();
+    if (!res.ok || json.error || !json.data || json.data.length < 100) return null;
+    return json.data;
+  } catch {
     return null;
   }
-
-  // CSV branch (Stooq: Date,Open,High,Low,Close,Volume)
-  const lines = trimmed.split('\n');
-  if (lines.length < 100) return null;
-  const rows = lines.slice(1).map(line => {
-    const parts = line.split(',');
-    return { date: parts[0], close: parseFloat(parts[4]) };
-  }).filter(r => !isNaN(r.close) && r.close > 0);
-  return rows.length >= 100 ? rows.slice(-800) : null;
-}
-
-async function fetchPricesLive(ticker) {
-  const tryUrls = [
-    `/api/prices?ticker=${encodeURIComponent(ticker)}`,
-    `/api/prices?symbol=${encodeURIComponent(ticker)}`,
-    `https://stooq.com/q/d/l/?s=${ticker.toLowerCase()}.us&i=d`,
-  ];
-
-  for (const url of tryUrls) {
-    try {
-      const res = await fetchWithTimeout(url, 12000);
-      if (!res.ok) continue;
-      const text = await res.text();
-      const parsed = parsePriceResponse(text);
-      if (parsed) return parsed;
-    } catch (e) {
-      continue;
-    }
-  }
-  return null;
-}
-
-async function fetchPrices(ticker) {
-  if (USE_LIVE_DATA) {
-    const live = await fetchPricesLive(ticker);
-    if (live) return live;
-    return generateMockPrices(ticker);
-  }
-  return generateMockPrices(ticker);
 }
 
 // Safe min/max to avoid spread-operator stack overflow on large arrays
@@ -955,29 +781,6 @@ document.querySelectorAll('.tab').forEach(tab => {
   });
 });
 
-// Mode banner toggle
-const modeBanner  = document.getElementById('modeBanner');
-const modeText    = document.getElementById('modeText');
-const modeBtn     = document.getElementById('toggleMode');
-const footerData  = document.getElementById('footerData');
-
-function updateModeUI() {
-  if (USE_LIVE_DATA) {
-    modeBanner.classList.add('live');
-    modeText.textContent = 'LIVE MODE';
-    modeBanner.querySelector('div').innerHTML = '<b>LIVE MODE</b> · fetching from Yahoo Finance via /api/prices. Falls back to mock data if the API is unavailable.';
-    modeBtn.textContent = 'Switch to Demo';
-    footerData.textContent = 'Live data · Yahoo Finance via /api/prices · Click row for breakdown';
-  } else {
-    modeBanner.classList.remove('live');
-    modeBanner.querySelector('div').innerHTML = '<b>DEMO MODE</b> · realistic seeded mock data. Switch to live for real prices.';
-    modeBtn.textContent = 'Switch to Live';
-    footerData.textContent = 'Demo data · Click row for breakdown';
-  }
-}
-modeBtn.addEventListener('click', () => { USE_LIVE_DATA = !USE_LIVE_DATA; updateModeUI(); });
-updateModeUI();
-
 document.querySelectorAll('thead th').forEach(th => {
   th.addEventListener('click', () => {
     const key = th.dataset.sort;
@@ -1000,13 +803,12 @@ async function runScan() {
 
   for (let i = 0; i < total; i++) {
     const { t, n } = universe[i];
-    statusText.innerHTML = `<span class="spinner"></span> ${USE_LIVE_DATA ? 'Fetching' : 'Loading'} ${t} (${i + 1}/${total})`;
+    statusText.innerHTML = `<span class="spinner"></span> Fetching ${t} (${i + 1}/${total})`;
     progressFill.style.width = `${((i + 1) / total) * 100}%`;
     const prices  = await fetchPrices(t);
     const metrics = computeMetrics(prices);
     state.results.push({ ticker: t, name: n, metrics, error: !metrics });
-    if (USE_LIVE_DATA) await new Promise(r => setTimeout(r, 80));
-    else if (i % 5 === 0) await new Promise(r => setTimeout(r, 1));
+    await new Promise(r => setTimeout(r, 80));
   }
 
   document.getElementById('lastScan').textContent =
