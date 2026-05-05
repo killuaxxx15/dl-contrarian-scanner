@@ -52,6 +52,7 @@
     font-size: 38px;
     line-height: 1.1;
     letter-spacing: -0.01em;
+    color: var(--ink);
   }
   .header h1 .accent { color: var(--olive); }
   .header .timestamp { font-family: var(--mono); font-size: 13px; color: var(--ink-mute); margin-left: 12px; font-weight: 400; }
@@ -70,11 +71,33 @@
   .tab-panel.active { display: block; }
 
   .mode-banner {
-    background: var(--bg-card); border: 1px solid var(--rule);
-    border-left: 3px solid var(--sage);
-    padding: 12px 18px; margin-bottom: 28px;
-    font-size: 12px; color: var(--ink-soft);
+    background: var(--bg-card);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--olive);
+    padding: 12px 18px;
+    margin-bottom: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--ink-soft);
+    gap: 16px;
   }
+  .mode-banner.live { border-left-color: var(--sage); }
+  .mode-banner button {
+    background: transparent;
+    border: 1px solid var(--ink-mute);
+    color: var(--ink-soft);
+    padding: 5px 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .mode-banner button:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
   .composites { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; }
 
@@ -179,6 +202,7 @@
   .check { display: inline-block; width: 11px; height: 11px; border-radius: 50%; }
   .check.pass { background: var(--sage); }
   .check.fail { background: transparent; border: 1px solid var(--ink-faint); }
+  .check.gated { background: transparent; border: 1px dashed var(--ink-faint); opacity: 0.6; }
 
   .score-cell { font-weight: 700; font-size: 13px; font-family: var(--serif); }
   .score-3 { color: var(--sage-deep); }
@@ -243,6 +267,91 @@
   .mover-row .vl.neg { color: var(--rust-deep); }
   .mover-row .vl.pos { color: var(--sage-deep); }
 
+  /* ===== Quadrant scatter ===== */
+  .quadrant-wrap { margin-top: 8px; }
+  #quadrantSvg {
+    width: 100%; height: auto; display: block;
+    background: var(--bg); border: 1px solid var(--rule);
+  }
+  .q-grid-line { stroke: var(--rule); stroke-width: 1; }
+  .q-axis-line { stroke: var(--ink-mute); stroke-width: 1.5; }
+  .q-axis-label { font-family: var(--mono); font-size: 10px; fill: var(--ink-mute); letter-spacing: 0.05em; }
+  .q-zone-label { font-family: var(--serif); font-style: italic; font-size: 13px; fill: var(--ink-faint); }
+  .q-dot { transition: r 0.15s; cursor: default; }
+  .q-dot:hover { r: 8; }
+  .q-dot-momentum { fill: var(--rust); }
+  .q-dot-contra { fill: var(--sage); }
+  .q-dot-falling { fill: var(--rust); opacity: 0.4; }
+  .q-dot-mixed { fill: var(--ink-mute); }
+  .q-label { font-family: var(--mono); font-size: 9px; font-weight: 600; fill: var(--ink); pointer-events: none; }
+
+  .quadrant-key {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 24px;
+    margin-top: 14px; font-family: var(--mono); font-size: 11px; color: var(--ink-soft);
+  }
+  .qk-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+  .qk-momentum { background: var(--rust); }
+  .qk-contra { background: var(--sage); }
+  .qk-mixed { background: var(--ink-mute); }
+  .qk-falling { background: var(--rust); opacity: 0.4; }
+
+  /* ===== Return distribution by score ===== */
+  .ret-dist-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 14px;
+  }
+  .ret-dist-col {
+    background: var(--bg); padding: 16px 14px; border-left: 2px solid var(--rule);
+  }
+  .ret-dist-col.s3 { border-left-color: var(--sage); }
+  .ret-dist-col.s2 { border-left-color: var(--olive); }
+  .ret-dist-col.s1 { border-left-color: var(--ink-mute); }
+  .ret-dist-col.s0 { border-left-color: var(--rust); }
+  .ret-dist-col .h { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-mute); margin-bottom: 4px; }
+  .ret-dist-col .n { font-family: var(--serif); font-weight: 700; font-size: 22px; margin-bottom: 12px; line-height: 1; }
+  .ret-dist-col .stat-line {
+    display: flex; justify-content: space-between;
+    font-family: var(--mono); font-size: 11px;
+    padding: 4px 0; border-bottom: 1px dashed var(--rule-soft);
+  }
+  .ret-dist-col .stat-line:last-child { border-bottom: none; }
+  .ret-dist-col .stat-line .lab { color: var(--ink-mute); }
+  .ret-dist-col .stat-line .v { font-weight: 600; }
+  .ret-dist-col .stat-line .v.neg { color: var(--rust-deep); }
+  .ret-dist-col .stat-line .v.pos { color: var(--sage-deep); }
+  .ret-mini-bars { display: flex; align-items: flex-end; gap: 2px; height: 28px; margin: 10px 0 8px; }
+  .ret-mini-bar { flex: 1; min-height: 1px; background: var(--ink-mute); opacity: 0.4; }
+  .ret-mini-bar.pos { background: var(--sage); opacity: 0.65; }
+  .ret-mini-bar.neg { background: var(--rust); opacity: 0.65; }
+
+  /* ===== Rotation pairs ===== */
+  .rotation-pairs { margin-top: 14px; }
+  .pair-row {
+    display: grid; grid-template-columns: 1fr 60px 1fr; gap: 12px;
+    align-items: stretch; margin-bottom: 10px;
+  }
+  .pair-side {
+    background: var(--bg); padding: 12px 14px; border-left: 2px solid var(--rule);
+  }
+  .pair-side.from { border-left-color: var(--rust); }
+  .pair-side.to { border-left-color: var(--sage); }
+  .pair-side .role { font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-mute); margin-bottom: 6px; }
+  .pair-side .tk-name { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; gap: 12px; }
+  .pair-side .tk { font-family: var(--mono); font-weight: 700; color: var(--olive-deep); font-size: 14px; }
+  .pair-side .nm { font-family: var(--serif); font-size: 12px; color: var(--ink-soft); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pair-side .ret-line { display: flex; gap: 14px; font-family: var(--mono); font-size: 11px; color: var(--ink-mute); }
+  .pair-side .ret-line .v { color: var(--ink); font-weight: 600; }
+  .pair-side .ret-line .v.neg { color: var(--rust-deep); }
+  .pair-side .ret-line .v.pos { color: var(--sage-deep); }
+  .pair-arrow { display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 24px; color: var(--ink-faint); font-style: italic; }
+  .pair-row:hover .pair-arrow { color: var(--olive); }
+
+  @media (max-width: 900px) {
+    .ret-dist-grid { grid-template-columns: 1fr 1fr; }
+    .pair-row { grid-template-columns: 1fr; }
+    .pair-arrow { transform: rotate(90deg); padding: 4px 0; }
+    .quadrant-key { grid-template-columns: 1fr; }
+  }
+
   .method-card { background: var(--bg-card); border: 1px solid var(--rule); padding: 36px 44px; max-width: 900px; }
   .method-card h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin-bottom: 8px; }
   .method-card .lede { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); margin-bottom: 28px; line-height: 1.6; }
@@ -274,12 +383,19 @@
     <p class="lede">Mechanical price-based screen for Stage 1 basing setups across an ETF universe. Three conditions checked: drawdown depth, time since last 252-day low, and 6-month range compression. No interpretation — every signal in this dashboard shows how it scores.</p>
   </header>
 
+  <div class="mode-banner" id="modeBanner">
+    <div><b id="modeText">LIVE MODE</b> · fetching from Yahoo Finance via /api/prices. Falls back to mock data if the API is unavailable.</div>
+    <button id="toggleMode">Switch to Demo</button>
+  </div>
+
+  <!-- Tabs -->
   <div class="tabs">
     <button class="tab active" data-tab="dashboard">Dashboard</button>
     <button class="tab" data-tab="distribution">Distribution</button>
     <button class="tab" data-tab="methodology">Methodology</button>
   </div>
 
+  <!-- Controls (always visible) -->
   <div style="display: flex; justify-content: flex-end; margin-bottom: 12px;">
     <button class="universe-toggle" id="toggleUniverse">Edit Universe</button>
   </div>
@@ -380,6 +496,7 @@
       </div>
     </div>
 
+    <!-- Results table -->
     <div class="results-wrap">
       <div class="results-header">
         <div class="results-title">Scan Results</div>
@@ -417,11 +534,44 @@
       <div class="sub">Run a scan to see the distribution view</div>
     </div>
     <div id="distContent" style="display: none;">
+
+      <!-- Score breakdown -->
       <div class="dist-card" style="margin-bottom: 24px;">
         <div class="title">Composite Score Distribution</div>
         <div class="sub">How many ETFs meet each # of conditions</div>
         <div class="score-breakdown" id="scoreBreakdown"></div>
       </div>
+
+      <!-- Rotation Quadrant -->
+      <div class="dist-card" style="margin-bottom: 24px;">
+        <div class="title">Rotation Map · Score vs 12-Month Return</div>
+        <div class="sub">Each ETF placed by trailing 12m return (x) and contrarian score (y). Top-right = winning momentum names. Bottom-right = contrarian setups starting to turn. Use the diagonal to think rotation.</div>
+        <div class="quadrant-wrap">
+          <svg id="quadrantSvg" viewBox="0 0 900 480" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="quadrant-key">
+            <div><span class="qk-dot qk-momentum"></span>Pure Momentum (score 0, ret ≥ +20%)</div>
+            <div><span class="qk-dot qk-contra"></span>Contrarian Setup (score ≥ 2, ret ≤ 0%)</div>
+            <div><span class="qk-dot qk-mixed"></span>Mixed</div>
+            <div><span class="qk-dot qk-falling"></span>Falling Knife (score &lt; 2, ret &lt; -20%)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Return Distribution by Score -->
+      <div class="dist-card" style="margin-bottom: 24px;">
+        <div class="title">12-Month Return Distribution by Score</div>
+        <div class="sub">How returns split between momentum (low score) and contrarian (high score) names</div>
+        <div class="ret-dist-grid" id="retDistGrid"></div>
+      </div>
+
+      <!-- Rotation Pairs -->
+      <div class="dist-card" style="margin-bottom: 24px;">
+        <div class="title">Suggested Rotation Pairs</div>
+        <div class="sub">Each row pairs a top-performing momentum name (potential source of funds) with a contrarian setup (potential destination). Pairs are ordered by combined edge.</div>
+        <div id="rotationPairs" class="rotation-pairs"></div>
+      </div>
+
+      <!-- Original histograms -->
       <div class="dist-grid">
         <div class="dist-card">
           <div class="title">Drawdown from 3Y High</div>
@@ -436,6 +586,7 @@
           <div class="hist-axis" id="daysAxis"></div>
         </div>
       </div>
+
       <div class="movers-card">
         <div class="title">Extremes</div>
         <div class="sub">Where the universe is most stretched in either direction</div>
@@ -458,16 +609,31 @@
     <div class="method-card">
       <h2>How the Scanner Works</h2>
       <p class="lede">A purely price-based screen designed to identify Stage 1 basing setups — assets that have completed their decline phase and entered an accumulation range. Three conditions, all mechanical, no fundamentals.</p>
+
       <h3><span class="num">C1</span>Drawdown ≥ Threshold from 3Y High</h3>
-      <p>Computes <code>drawdown = (current_price / max(price, 756d)) − 1</code>. A meaningful punishment threshold — 30% by default — filters for assets where most discretionary holders have either capitulated or rationalized losses.</p>
+      <p>Computes <code>drawdown = (current_price / max(price, 756d)) − 1</code>. A meaningful punishment threshold — 30% by default — filters for assets where most discretionary holders have either capitulated or rationalized losses. Below 30%, natural sellers thin out.</p>
+
       <h3><span class="num">C2</span>No New 252-Day Low for ≥ N Days</h3>
-      <p>Counts trading days since the last visit to the rolling 252-day low. If price hasn't broken to a new annual low in 90+ days, every weak hand has already capitulated.</p>
+      <p>Counts trading days since the last visit to the rolling 252-day low. The behavioral signal of seller exhaustion. If price hasn't broken to a new annual low in 90+ days, every weak hand has already capitulated.</p>
+
       <h3><span class="num">C3</span>6-Month Range &lt; X% of Average Price</h3>
-      <p>Computes <code>(high_6m − low_6m) / avg_6m</code>. When something falls 30% but trades in a tight 15% range for 6 months, supply and demand have reached equilibrium — the Wyckoff accumulation zone.</p>
+      <p>Computes <code>(high_6m − low_6m) / avg_6m</code>. Volatility compression / accumulation signal. When something falls 30% but trades in a tight 15% range for 6 months, supply and demand have reached temporary equilibrium — the Wyckoff accumulation zone.</p>
+
       <h3>Composite Score</h3>
-      <p>Each condition contributes 1 point. A 3/3 score is a full contrarian setup. 2/3 is a watchlist candidate. Intentionally restrictive — produces a small, high-quality watchlist.</p>
+      <p>Each condition contributes 1 point — but C2 and C3 are <strong>gated by C1</strong>. They only count toward the score when a meaningful drawdown has actually occurred. Without that gating, a bull-market grinder like SPY at all-time highs would score 2/3 on technicality (no recent 252-day low, tight range), even though it's the opposite of a contrarian setup.</p>
+      <p>A 3/3 score is a full contrarian setup: deeply punished, exhausted of selling, consolidating. 2/3 is a watchlist candidate. The scanner is intentionally restrictive.</p>
+      <p>In the table, C2 and C3 cells appear with a dashed circle when their underlying condition is true but gated by C1 failing — so you can still see where the raw conditions fired.</p>
+
       <h3>Caveat</h3>
-      <p>This screen identifies <em>candidates</em>, not entries. Pair with a trend-confirmation trigger (price &gt; 50DMA, 50DMA flattening) before sizing. Without that, you'll catch falling knives.</p>
+      <p>This screen identifies <em>candidates</em>, not entries. A momentum-first investor should pair this with a trend-confirmation trigger (price &gt; 50DMA, 50DMA flattening) before sizing a position. Without that, you'll catch falling knives — a stock down 30% can easily go down another 50%.</p>
+
+      <h3>Rotation Analysis</h3>
+      <p>The Distribution tab includes a <strong>Rotation Map</strong> — a quadrant scatter of contrarian score (y-axis) vs trailing 12-month return (x-axis). Four behavioral zones:</p>
+      <p style="padding-left: 16px;"><strong>Pure Momentum</strong> (bottom-right): score 0, return +20% or more. These are the names funding the portfolio today. If you're rotating from momentum to contrarian, this is the source.</p>
+      <p style="padding-left: 16px;"><strong>Contrarian Setup</strong> (top-left): score 2 or 3, negative return. Deep drawdown, exhausted selling, basing. Destination for the rotation.</p>
+      <p style="padding-left: 16px;"><strong>Turning Up</strong> (top-right): high score with positive return. Rare and valuable — the contrarian setup is already turning. Best risk/reward zone.</p>
+      <p style="padding-left: 16px;"><strong>Falling Knife</strong> (bottom-left): low score with deeply negative return. Down hard but no basing yet. Avoid until score develops.</p>
+      <p>The <strong>Suggested Rotation Pairs</strong> table pairs each top momentum name with a top contrarian candidate, ranked by edge. These are not trade recommendations — they're a starting point for thinking about portfolio rotations.</p>
     </div>
   </div>
 
@@ -478,6 +644,8 @@
 </div>
 
 <script>
+let USE_LIVE_DATA = true;
+
 const DEFAULT_UNIVERSE = [
   { t: 'SPY', n: 'S&P 500' }, { t: 'QQQ', n: 'Nasdaq 100' },
   { t: 'IWM', n: 'Russell 2000' }, { t: 'DIA', n: 'Dow Jones' },
@@ -506,49 +674,242 @@ const DEFAULT_UNIVERSE = [
   { t: 'DBA', n: 'Agriculture' }, { t: 'TLT', n: '20+ Year Treasuries' },
 ];
 
-// Returns data array on success, null on any failure — no fallback
-async function fetchPrices(ticker) {
+// Mock price scenarios for demo mode
+const SCENARIOS = {
+  'KWEB': 'contrarian', 'XBI': 'contrarian', 'EWZ': 'contrarian',
+  'TAN': 'contrarian', 'TLT': 'contrarian', 'UNG': 'contrarian', 'TUR': 'contrarian',
+  'EZA': 'partial', 'XOP': 'partial', 'LIT': 'partial',
+  'EWW': 'partial', 'IBB': 'partial', 'XLRE': 'partial',
+  'SPY': 'uptrend', 'QQQ': 'uptrend', 'SMH': 'uptrend', 'XLK': 'uptrend',
+  'GLD': 'uptrend', 'XLF': 'uptrend', 'XLC': 'uptrend', 'DIA': 'uptrend',
+  'EWG': 'uptrend', 'EWY': 'uptrend', 'EWT': 'uptrend', 'INDA': 'uptrend',
+  'XLI': 'uptrend', 'ITA': 'uptrend', 'XLY': 'uptrend',
+  'FXI': 'declining', 'URA': 'declining', 'XME': 'declining',
+};
+
+function seededRandom(seed) {
+  let s = seed;
+  return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+}
+
+function generateMockPrices(ticker) {
+  const scenario = SCENARIOS[ticker] || 'normal';
+  let seed = 0;
+  for (let i = 0; i < ticker.length; i++) seed += ticker.charCodeAt(i) * (i + 1);
+  const rand = seededRandom(seed);
+  const N = 800;
+  const prices = [];
+  let price = 100 + rand() * 100;
+  for (let i = 0; i < N; i++) {
+    let drift, vol;
+    if (scenario === 'contrarian') {
+      if (i < 200) { drift = 0.0008; vol = 0.012; }
+      else if (i < 450) { drift = -0.0028; vol = 0.022; }
+      else if (i < 600) { drift = -0.0005; vol = 0.014; }
+      else { drift = 0.0001; vol = 0.008; }
+    } else if (scenario === 'partial') {
+      if (i < 250) { drift = 0.0006; vol = 0.013; }
+      else if (i < 550) { drift = -0.0022; vol = 0.020; }
+      else if (i < 720) { drift = -0.0003; vol = 0.018; }
+      else { drift = 0.0002; vol = 0.014; }
+    } else if (scenario === 'uptrend') {
+      drift = 0.0010 + rand() * 0.0005;
+      vol = 0.010 + rand() * 0.004;
+    } else if (scenario === 'declining') {
+      if (i < 200) { drift = 0.0005; vol = 0.013; }
+      else if (i < 600) { drift = -0.0015; vol = 0.020; }
+      else { drift = -0.0020; vol = 0.024; }
+    } else {
+      drift = -0.0001 + rand() * 0.0006;
+      vol = 0.012 + rand() * 0.006;
+    }
+    const u1 = rand() || 0.0001;
+    const u2 = rand();
+    const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    const ret = drift + vol * z;
+    price = price * (1 + ret);
+    if (price < 5) price = 5;
+    prices.push({ close: price });
+  }
+  return prices;
+}
+
+async function fetchWithTimeout(url, timeoutMs = 12000) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(`/api/prices?ticker=${encodeURIComponent(ticker)}`);
-    const json = await res.json();
-    if (!res.ok || json.error || !json.data || json.data.length < 100) return null;
-    return json.data;
-  } catch {
-    return null;
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(id);
+    return res;
+  } catch (e) {
+    clearTimeout(id);
+    throw e;
   }
 }
+
+// Parse different proxy/source shapes into [{date, close}, ...]
+function parsePriceResponse(text) {
+  if (!text || text.length < 50) return null;
+  const trimmed = text.trim();
+
+  // JSON branch
+  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    let data;
+    try { data = JSON.parse(trimmed); } catch (e) { return null; }
+
+    // Yahoo Finance v8 shape: data.chart.result[0]
+    if (data && data.chart && data.chart.result && data.chart.result[0]) {
+      const result = data.chart.result[0];
+      const ts = result.timestamp || [];
+      const adjArr = result.indicators?.adjclose?.[0]?.adjclose || [];
+      const closeArr = result.indicators?.quote?.[0]?.close || [];
+      const series = adjArr.length ? adjArr : closeArr;
+      const rows = ts.map((t, i) => ({
+        date: new Date(t * 1000).toISOString().slice(0, 10),
+        close: parseFloat(series[i])
+      })).filter(r => !isNaN(r.close) && r.close > 0);
+      return rows.length >= 100 ? rows.slice(-800) : null;
+    }
+
+    // Generic shapes: array, or object with .prices / .data / .results
+    const arr = Array.isArray(data) ? data : (data.prices || data.data || data.results || []);
+    if (Array.isArray(arr) && arr.length) {
+      const rows = arr.map(d => ({
+        date: d.date || d.Date || d.timestamp || d.t,
+        close: parseFloat(d.close ?? d.Close ?? d.adjClose ?? d.adj_close ?? d.c)
+      })).filter(r => !isNaN(r.close) && r.close > 0);
+      return rows.length >= 100 ? rows.slice(-800) : null;
+    }
+
+    return null;
+  }
+
+  // CSV branch (Stooq: Date,Open,High,Low,Close,Volume)
+  const lines = trimmed.split('\n');
+  if (lines.length < 100) return null;
+  const rows = lines.slice(1).map(line => {
+    const parts = line.split(',');
+    return { date: parts[0], close: parseFloat(parts[4]) };
+  }).filter(r => !isNaN(r.close) && r.close > 0);
+  return rows.length >= 100 ? rows.slice(-800) : null;
+}
+
+async function fetchPricesLive(ticker) {
+  const tryUrls = [
+    `/api/prices?ticker=${encodeURIComponent(ticker)}`,
+    `/api/prices?symbol=${encodeURIComponent(ticker)}`,
+    `https://stooq.com/q/d/l/?s=${ticker.toLowerCase()}.us&i=d`,
+  ];
+
+  for (const url of tryUrls) {
+    try {
+      const res = await fetchWithTimeout(url, 12000);
+      if (!res.ok) continue;
+      const text = await res.text();
+      const parsed = parsePriceResponse(text);
+      if (parsed) return parsed;
+    } catch (e) {
+      continue;
+    }
+  }
+  return null;
+}
+
+async function fetchPrices(ticker) {
+  if (USE_LIVE_DATA) {
+    const live = await fetchPricesLive(ticker);
+    if (live) return live;
+    return generateMockPrices(ticker);
+  }
+  return generateMockPrices(ticker);
+}
+
+// Safe min/max to avoid spread-operator stack overflow on large arrays
+function safeMin(arr) { let m = Infinity; for (const v of arr) if (v < m) m = v; return m; }
+function safeMax(arr) { let m = -Infinity; for (const v of arr) if (v > m) m = v; return m; }
 
 function computeMetrics(prices) {
   if (!prices || prices.length < 252) return null;
   const closes = prices.map(p => p.close);
   const n = closes.length;
   const current = closes[n - 1];
+
+  // 3Y peak and drawdown
   const lookback3y = Math.min(756, n);
-  const peak3y = Math.max(...closes.slice(-lookback3y));
+  const window3y = closes.slice(-lookback3y);
+  const peak3y = safeMax(window3y);
   const drawdown = (current / peak3y) - 1;
+
+  // Days since 252-day low (tolerant equality for floating-point)
   const lookback252 = Math.min(252, n);
   const window252 = closes.slice(-lookback252);
-  const min252 = Math.min(...window252);
+  const min252 = safeMin(window252);
+  const eps = min252 * 1e-9;
   let lastLowIdx = -1;
   for (let i = window252.length - 1; i >= 0; i--) {
-    if (window252[i] === min252) { lastLowIdx = i; break; }
+    if (window252[i] <= min252 + eps) { lastLowIdx = i; break; }
   }
   const daysSinceLow = lookback252 - 1 - lastLowIdx;
+
+  // 6M range
   const lookback126 = Math.min(126, n);
   const window126 = closes.slice(-lookback126);
-  const high6m = Math.max(...window126);
-  const low6m = Math.min(...window126);
+  const high6m = safeMax(window126);
+  const low6m = safeMin(window126);
   const avg6m = window126.reduce((a, b) => a + b, 0) / window126.length;
   const rangeRatio = (high6m - low6m) / avg6m;
-  return { price: current, drawdown, peak3y, daysSinceLow, rangeRatio, high6m, low6m, avg6m };
+
+  // Trailing returns for rotation analysis
+  const ret1m  = n >= 21  ? (current / closes[n - 22]  - 1) : null;
+  const ret3m  = n >= 63  ? (current / closes[n - 64]  - 1) : null;
+  const ret6m  = n >= 126 ? (current / closes[n - 127] - 1) : null;
+  const ret12m = n >= 252 ? (current / closes[n - 253] - 1) : null;
+
+  // Distance from 50DMA
+  let dist50dma = null;
+  if (n >= 50) {
+    const sma50 = closes.slice(-50).reduce((a, b) => a + b, 0) / 50;
+    dist50dma = (current / sma50) - 1;
+  }
+
+  // Distance from 200DMA
+  let dist200dma = null;
+  if (n >= 200) {
+    const sma200 = closes.slice(-200).reduce((a, b) => a + b, 0) / 200;
+    dist200dma = (current / sma200) - 1;
+  }
+
+  // 50DMA slope over last 20 days
+  let slope50dma = null;
+  if (n >= 70) {
+    const sma50_now    = closes.slice(-50).reduce((a, b) => a + b, 0) / 50;
+    const sma50_20d    = closes.slice(-70, -20).reduce((a, b) => a + b, 0) / 50;
+    slope50dma = (sma50_now / sma50_20d) - 1;
+  }
+
+  return {
+    price: current, drawdown, peak3y, daysSinceLow, rangeRatio,
+    high6m, low6m, avg6m,
+    ret1m, ret3m, ret6m, ret12m,
+    dist50dma, dist200dma, slope50dma,
+  };
 }
 
 function evaluateConditions(m, t) {
   if (!m) return null;
+  // C1 is the gating condition
   const c1 = m.drawdown <= -t.dd;
-  const c2 = m.daysSinceLow >= t.days;
-  const c3 = m.rangeRatio < t.range;
-  return { c1, c2, c3, score: (c1 ? 1 : 0) + (c2 ? 1 : 0) + (c3 ? 1 : 0) };
+  // C2/C3 raw values — visible in table even if gated
+  const c2_raw = m.daysSinceLow >= t.days;
+  const c3_raw = m.rangeRatio < t.range;
+  // Gated: C2/C3 only count if C1 also fired
+  const c2 = c1 && c2_raw;
+  const c3 = c1 && c3_raw;
+  return {
+    c1, c2, c3,
+    c2_raw, c3_raw,
+    score: (c1 ? 1 : 0) + (c2 ? 1 : 0) + (c3 ? 1 : 0)
+  };
 }
 
 const state = {
@@ -559,15 +920,15 @@ const state = {
   expanded: new Set(),
 };
 
-const ddInput = document.getElementById('ddInput');
-const daysInput = document.getElementById('daysInput');
+const ddInput    = document.getElementById('ddInput');
+const daysInput  = document.getElementById('daysInput');
 const rangeInput = document.getElementById('rangeInput');
-const ddVal = document.getElementById('ddVal');
-const daysVal = document.getElementById('daysVal');
-const rangeVal = document.getElementById('rangeVal');
+const ddVal      = document.getElementById('ddVal');
+const daysVal    = document.getElementById('daysVal');
+const rangeVal   = document.getElementById('rangeVal');
 
-ddInput.addEventListener('input', () => { ddVal.textContent = ddInput.value + '%'; rerender(); });
-daysInput.addEventListener('input', () => { daysVal.textContent = daysInput.value; rerender(); });
+ddInput.addEventListener('input',    () => { ddVal.textContent    = ddInput.value + '%';    rerender(); });
+daysInput.addEventListener('input',  () => { daysVal.textContent  = daysInput.value;        rerender(); });
 rangeInput.addEventListener('input', () => { rangeVal.textContent = rangeInput.value + '%'; rerender(); });
 
 document.getElementById('scanBtn').addEventListener('click', runScan);
@@ -594,6 +955,29 @@ document.querySelectorAll('.tab').forEach(tab => {
   });
 });
 
+// Mode banner toggle
+const modeBanner  = document.getElementById('modeBanner');
+const modeText    = document.getElementById('modeText');
+const modeBtn     = document.getElementById('toggleMode');
+const footerData  = document.getElementById('footerData');
+
+function updateModeUI() {
+  if (USE_LIVE_DATA) {
+    modeBanner.classList.add('live');
+    modeText.textContent = 'LIVE MODE';
+    modeBanner.querySelector('div').innerHTML = '<b>LIVE MODE</b> · fetching from Yahoo Finance via /api/prices. Falls back to mock data if the API is unavailable.';
+    modeBtn.textContent = 'Switch to Demo';
+    footerData.textContent = 'Live data · Yahoo Finance via /api/prices · Click row for breakdown';
+  } else {
+    modeBanner.classList.remove('live');
+    modeBanner.querySelector('div').innerHTML = '<b>DEMO MODE</b> · realistic seeded mock data. Switch to live for real prices.';
+    modeBtn.textContent = 'Switch to Live';
+    footerData.textContent = 'Demo data · Click row for breakdown';
+  }
+}
+modeBtn.addEventListener('click', () => { USE_LIVE_DATA = !USE_LIVE_DATA; updateModeUI(); });
+updateModeUI();
+
 document.querySelectorAll('thead th').forEach(th => {
   th.addEventListener('click', () => {
     const key = th.dataset.sort;
@@ -606,7 +990,7 @@ document.querySelectorAll('thead th').forEach(th => {
 });
 
 async function runScan() {
-  const btn = document.getElementById('scanBtn');
+  const btn        = document.getElementById('scanBtn');
   const statusText = document.getElementById('statusText');
   const progressFill = document.getElementById('progressFill');
   btn.disabled = true;
@@ -614,27 +998,19 @@ async function runScan() {
   const universe = state.universe;
   const total = universe.length;
 
-  // Fetch all tickers with controlled concurrency (5 at a time)
-  const CONCURRENCY = 5;
-  let completed = 0;
-
-  async function fetchOne({ t, n }) {
-    statusText.innerHTML = `<span class="spinner"></span> Fetching ${t} (${completed + 1}/${total})`;
-    const prices = await fetchPrices(t);
+  for (let i = 0; i < total; i++) {
+    const { t, n } = universe[i];
+    statusText.innerHTML = `<span class="spinner"></span> ${USE_LIVE_DATA ? 'Fetching' : 'Loading'} ${t} (${i + 1}/${total})`;
+    progressFill.style.width = `${((i + 1) / total) * 100}%`;
+    const prices  = await fetchPrices(t);
     const metrics = computeMetrics(prices);
-    completed++;
-    progressFill.style.width = `${(completed / total) * 100}%`;
-    return { ticker: t, name: n, metrics, error: !metrics };
+    state.results.push({ ticker: t, name: n, metrics, error: !metrics });
+    if (USE_LIVE_DATA) await new Promise(r => setTimeout(r, 80));
+    else if (i % 5 === 0) await new Promise(r => setTimeout(r, 1));
   }
 
-  // Process in batches
-  for (let i = 0; i < total; i += CONCURRENCY) {
-    const batch = universe.slice(i, i + CONCURRENCY);
-    const batchResults = await Promise.all(batch.map(fetchOne));
-    state.results.push(...batchResults);
-  }
-
-  document.getElementById('lastScan').textContent = 'as of ' + new Date().toLocaleString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  document.getElementById('lastScan').textContent =
+    'as of ' + new Date().toLocaleString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   statusText.textContent = `Scan complete · ${state.results.filter(r => !r.error).length}/${total} loaded`;
   btn.disabled = false;
   rerender();
@@ -642,8 +1018,8 @@ async function runScan() {
 
 function rerender() {
   const thresholds = {
-    dd: parseFloat(ddInput.value) / 100,
-    days: parseInt(daysInput.value),
+    dd:    parseFloat(ddInput.value) / 100,
+    days:  parseInt(daysInput.value),
     range: parseFloat(rangeInput.value) / 100,
   };
   const rows = state.results.map(r => {
@@ -655,6 +1031,9 @@ function rerender() {
   renderDistribution(rows);
 }
 
+// =====================================================
+// COMPOSITES
+// =====================================================
 function renderComposites(rows) {
   const valid = rows.filter(r => r.metrics);
   if (valid.length === 0) {
@@ -668,21 +1047,24 @@ function renderComposites(rows) {
   const pct = passCount / total;
   const setupScore = Math.round(Math.max(-100, Math.min(100, (pct / 0.25) * 200 - 100)));
   let setupTier, setupSignal;
-  if (setupScore >= 50) { setupTier = 'bull'; setupSignal = 'CAPITULATION'; }
-  else if (setupScore >= 0) { setupTier = 'neutral'; setupSignal = 'POCKETS'; }
+  if (setupScore >= 50)       { setupTier = 'bull';    setupSignal = 'CAPITULATION'; }
+  else if (setupScore >= 0)   { setupTier = 'neutral'; setupSignal = 'POCKETS'; }
   else if (setupScore >= -50) { setupTier = 'neutral'; setupSignal = 'MIXED'; }
-  else { setupTier = 'bear'; setupSignal = 'EUPHORIA'; }
+  else                        { setupTier = 'bear';    setupSignal = 'EUPHORIA'; }
   const setupConfidence = total >= 30 ? 'HIGH' : total >= 15 ? 'MEDIUM' : 'LOW';
-  setComposite('setups', { score: setupScore, signal: setupSignal, confidence: setupConfidence, agreement: `${passCount}/${total}`, tier: setupTier });
+  setComposite('setups', {
+    score: setupScore, signal: setupSignal,
+    confidence: setupConfidence, agreement: `${passCount}/${total}`, tier: setupTier,
+  });
 
   const dds = valid.map(r => r.metrics.drawdown).sort((a, b) => a - b);
   const medianDd = dds[Math.floor(dds.length / 2)];
   const regimeScore = Math.round(Math.max(-100, Math.min(100, (-medianDd / 0.30) * 200 - 100)));
   let regimeTier, regimeSignal;
-  if (regimeScore >= 50) { regimeTier = 'bull'; regimeSignal = 'BROAD FEAR'; }
-  else if (regimeScore >= 0) { regimeTier = 'neutral'; regimeSignal = 'WEAK'; }
+  if (regimeScore >= 50)       { regimeTier = 'bull';    regimeSignal = 'BROAD FEAR'; }
+  else if (regimeScore >= 0)   { regimeTier = 'neutral'; regimeSignal = 'WEAK'; }
   else if (regimeScore >= -50) { regimeTier = 'neutral'; regimeSignal = 'NORMAL'; }
-  else { regimeTier = 'bear'; regimeSignal = 'STRETCHED HIGH'; }
+  else                         { regimeTier = 'bear';    regimeSignal = 'STRETCHED HIGH'; }
   const nearHighCount = valid.filter(r => r.metrics.drawdown >= -0.05).length;
   setComposite('regime', {
     score: regimeScore, signal: regimeSignal,
@@ -694,24 +1076,25 @@ function renderComposites(rows) {
 }
 
 function setComposite(prefix, opts) {
-  const card = document.getElementById(prefix + 'Card');
-  const badge = document.getElementById(prefix + 'Badge');
-  const arrows = document.getElementById(prefix + 'Arrows');
-  const label = document.getElementById(prefix + 'Label');
-  const num = document.getElementById(prefix + 'Num');
-  const spectrum = document.getElementById(prefix + 'Spectrum');
-  const signal = document.getElementById(prefix + 'Signal');
+  const card       = document.getElementById(prefix + 'Card');
+  const badge      = document.getElementById(prefix + 'Badge');
+  const arrows     = document.getElementById(prefix + 'Arrows');
+  const label      = document.getElementById(prefix + 'Label');
+  const num        = document.getElementById(prefix + 'Num');
+  const spectrum   = document.getElementById(prefix + 'Spectrum');
+  const signal     = document.getElementById(prefix + 'Signal');
   const confidence = document.getElementById(prefix + 'Confidence');
 
   const setClass = (el, cls) => { if (el) el.className = cls; };
-  const setText = (el, txt) => { if (el) el.textContent = txt; };
+  const setText  = (el, txt) => { if (el) el.textContent = txt; };
+  const setHtml  = (el, html) => { if (el) el.innerHTML = html; };
 
-  setClass(card, 'composite-card ' + opts.tier);
-  setClass(badge, 'signal-badge ' + opts.tier);
-  setClass(num, 'composite-num ' + opts.tier);
-  setClass(signal, 'val ' + opts.tier);
-  setClass(confidence, 'val ' + opts.tier);
-  setClass(spectrum, 'spectrum-fill ' + opts.tier);
+  setClass(card,       'composite-card ' + opts.tier);
+  setClass(badge,      'signal-badge '   + opts.tier);
+  setClass(num,        'composite-num '  + opts.tier);
+  setClass(signal,     'val '            + opts.tier);
+  setClass(confidence, 'val '            + opts.tier);
+  setClass(spectrum,   'spectrum-fill '  + opts.tier);
 
   if (opts.score === null) {
     setText(num, '—');
@@ -720,11 +1103,11 @@ function setComposite(prefix, opts) {
   } else {
     setText(num, (opts.score > 0 ? '+' : '') + opts.score);
     let arrowChar = '~';
-    if (opts.score >= 50) arrowChar = '↑↑';
-    else if (opts.score >= 15) arrowChar = '↑';
+    if (opts.score >= 50)       arrowChar = '↑↑';
+    else if (opts.score >= 15)  arrowChar = '↑';
     else if (opts.score <= -50) arrowChar = '↓↓';
     else if (opts.score <= -15) arrowChar = '↓';
-    arrows.innerHTML = arrowChar;
+    setHtml(arrows, arrowChar);
     if (spectrum) {
       const half = Math.abs(opts.score) / 2;
       if (opts.score >= 0) { spectrum.style.left = '50%'; spectrum.style.width = half + '%'; }
@@ -740,7 +1123,7 @@ function setComposite(prefix, opts) {
     setText(agreement, opts.agreement);
     setClass(agreement, 'val ' + opts.tier);
   } else if (prefix === 'regime') {
-    const median = document.getElementById('regimeMedianDd');
+    const median    = document.getElementById('regimeMedianDd');
     const nearHighs = document.getElementById('regimeNearHighs');
     setText(median, opts.medianDd || '—');
     setClass(median, 'val ' + opts.tier);
@@ -749,13 +1132,16 @@ function setComposite(prefix, opts) {
   }
 }
 
+// =====================================================
+// SCANNER TABLE
+// =====================================================
 function renderScanner(rows) {
   const dir = state.sortDir === 'asc' ? 1 : -1;
   const sorted = rows.slice().sort((a, b) => {
     const av = getSortValue(a, state.sortKey);
     const bv = getSortValue(b, state.sortKey);
-    if (av == null) return 1;
-    if (bv == null) return -1;
+    if (av === null || av === undefined) return 1;
+    if (bv === null || bv === undefined) return -1;
     if (typeof av === 'string') return av.localeCompare(bv) * dir;
     return (av - bv) * dir;
   });
@@ -770,7 +1156,7 @@ function renderScanner(rows) {
     return;
   }
   tbody.innerHTML = sorted.map(r => renderRow(r)).join('');
-  document.getElementById('passCount').textContent = sorted.filter(r => r.eval && r.eval.score === 3).length;
+  document.getElementById('passCount').textContent  = sorted.filter(r => r.eval && r.eval.score === 3).length;
   document.getElementById('totalCount').textContent = sorted.filter(r => !r.error).length;
   document.querySelectorAll('tr.clickable').forEach(tr => {
     tr.addEventListener('click', () => {
@@ -784,16 +1170,16 @@ function renderScanner(rows) {
 
 function getSortValue(r, key) {
   if (key === 'ticker') return r.ticker;
-  if (key === 'name') return r.name;
+  if (key === 'name')   return r.name;
   if (!r.metrics) return null;
-  if (key === 'price') return r.metrics.price;
-  if (key === 'drawdown') return r.metrics.drawdown;
+  if (key === 'price')        return r.metrics.price;
+  if (key === 'drawdown')     return r.metrics.drawdown;
   if (key === 'daysSinceLow') return r.metrics.daysSinceLow;
-  if (key === 'rangeRatio') return r.metrics.rangeRatio;
+  if (key === 'rangeRatio')   return r.metrics.rangeRatio;
   if (!r.eval) return null;
-  if (key === 'c1') return r.eval.c1 ? 1 : 0;
-  if (key === 'c2') return r.eval.c2 ? 1 : 0;
-  if (key === 'c3') return r.eval.c3 ? 1 : 0;
+  if (key === 'c1')    return r.eval.c1 ? 1 : 0;
+  if (key === 'c2')    return r.eval.c2 ? 1 : 0;
+  if (key === 'c3')    return r.eval.c3 ? 1 : 0;
   if (key === 'score') return r.eval.score;
   return null;
 }
@@ -801,14 +1187,12 @@ function getSortValue(r, key) {
 function renderRow(r) {
   if (r.error || !r.metrics) {
     return `<tr><td>${r.ticker}</td><td>${r.name}</td>
-      <td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td>
-      <td>—</td><td>—</td><td>—</td>
-      <td class="score-cell score-0">N/A</td></tr>`;
+      <td colspan="8" style="color: var(--ink-faint); text-align: center; font-size: 11px;">No data</td></tr>`;
   }
   const m = r.metrics;
   const e = r.eval;
   const rowClass = e.score === 3 ? 'row-pass clickable' : 'clickable';
-  const ddPct = (m.drawdown * 100).toFixed(1);
+  const ddPct    = (m.drawdown * 100).toFixed(1);
   const rangePct = (m.rangeRatio * 100).toFixed(1);
   let row = `<tr class="${rowClass}" data-ticker="${r.ticker}">
     <td>${r.ticker}</td><td>${r.name}</td>
@@ -817,11 +1201,13 @@ function renderRow(r) {
     <td>${m.daysSinceLow}d</td>
     <td>${rangePct}%</td>
     <td><span class="check ${e.c1 ? 'pass' : 'fail'}"></span></td>
-    <td><span class="check ${e.c2 ? 'pass' : 'fail'}"></span></td>
-    <td><span class="check ${e.c3 ? 'pass' : 'fail'}"></span></td>
+    <td><span class="check ${e.c2 ? 'pass' : (e.c2_raw ? 'gated' : 'fail')}"></span></td>
+    <td><span class="check ${e.c3 ? 'pass' : (e.c3_raw ? 'gated' : 'fail')}"></span></td>
     <td class="score-cell score-${e.score}">${e.score}/3</td>
   </tr>`;
   if (state.expanded.has(r.ticker)) {
+    const c2Note = !e.c1 && e.c2_raw ? '<br><span style="color: var(--ink-faint); font-style: italic;">gated by C1 fail</span>' : '';
+    const c3Note = !e.c1 && e.c3_raw ? '<br><span style="color: var(--ink-faint); font-style: italic;">gated by C1 fail</span>' : '';
     row += `<tr class="detail-row open"><td colspan="10">
       <div class="detail-grid">
         <div class="detail-cell ${e.c1 ? 'met' : ''}">
@@ -832,12 +1218,12 @@ function renderRow(r) {
         <div class="detail-cell ${e.c2 ? 'met' : ''}">
           <div class="key">C2 · No new low ≥ ${daysInput.value}d</div>
           <div class="val">${m.daysSinceLow} days</div>
-          <div class="sub">Refusal-to-make-new-lows</div>
+          <div class="sub">Refusal-to-make-new-lows${c2Note}</div>
         </div>
         <div class="detail-cell ${e.c3 ? 'met' : ''}">
           <div class="key">C3 · 6M Range &lt; ${rangeInput.value}%</div>
           <div class="val">${rangePct}%</div>
-          <div class="sub">High $${m.high6m.toFixed(2)} · Low $${m.low6m.toFixed(2)}</div>
+          <div class="sub">High $${m.high6m.toFixed(2)} · Low $${m.low6m.toFixed(2)}${c3Note}</div>
         </div>
         <div class="detail-cell">
           <div class="key">Composite</div>
@@ -850,19 +1236,23 @@ function renderRow(r) {
   return row;
 }
 
+// =====================================================
+// DISTRIBUTION
+// =====================================================
 function renderDistribution(rows) {
-  const valid = rows.filter(r => r.metrics);
-  const empty = document.getElementById('distEmpty');
+  const valid   = rows.filter(r => r.metrics);
+  const empty   = document.getElementById('distEmpty');
   const content = document.getElementById('distContent');
   if (valid.length === 0) {
-    empty.style.display = 'block';
+    empty.style.display   = 'block';
     content.style.display = 'none';
     return;
   }
-  empty.style.display = 'none';
+  empty.style.display   = 'none';
   content.style.display = 'block';
   const total = valid.length;
 
+  // Score breakdown
   const scoreCounts = [0, 0, 0, 0];
   valid.forEach(r => { if (r.eval) scoreCounts[r.eval.score]++; });
   document.getElementById('scoreBreakdown').innerHTML = scoreCounts.map((c, i) => `
@@ -873,6 +1263,11 @@ function renderDistribution(rows) {
     </div>
   `).join('');
 
+  renderQuadrant(valid);
+  renderReturnDistribution(valid);
+  renderRotationPairs(valid);
+
+  // DD histogram
   const ddBins = [
     { label: '0 to -10', min: -0.10, max: 0 },
     { label: '-10 to -20', min: -0.20, max: -0.10 },
@@ -884,26 +1279,31 @@ function renderDistribution(rows) {
   const ddCounts = ddBins.map(b => valid.filter(r => r.metrics.drawdown > b.min && r.metrics.drawdown <= b.max).length);
   const ddMax = Math.max(...ddCounts, 1);
   document.getElementById('ddHistogram').innerHTML = ddBins.map((b, i) => {
-    const h = (ddCounts[i] / ddMax) * 100;
+    const h   = (ddCounts[i] / ddMax) * 100;
     const cls = b.max <= -0.30 ? 'contrarian' : b.max === 0 ? 'uptrend' : '';
     return `<div class="hist-bar ${cls}" style="height: ${h}%;"><div class="count">${ddCounts[i]}</div></div>`;
   }).join('');
   document.getElementById('ddAxis').innerHTML = ddBins.map(b => `<span>${b.label}%</span>`).join('');
 
+  // Days histogram
   const dayBins = [
-    { label: '0-30', min: 0, max: 30 }, { label: '30-60', min: 30, max: 60 },
-    { label: '60-90', min: 60, max: 90 }, { label: '90-120', min: 90, max: 120 },
-    { label: '120-180', min: 120, max: 180 }, { label: '180+', min: 180, max: 9999 },
+    { label: '0-30',   min: 0,   max: 30   },
+    { label: '30-60',  min: 30,  max: 60   },
+    { label: '60-90',  min: 60,  max: 90   },
+    { label: '90-120', min: 90,  max: 120  },
+    { label: '120-180',min: 120, max: 180  },
+    { label: '180+',   min: 180, max: 9999 },
   ];
   const dayCounts = dayBins.map(b => valid.filter(r => r.metrics.daysSinceLow >= b.min && r.metrics.daysSinceLow < b.max).length);
   const dayMax = Math.max(...dayCounts, 1);
   document.getElementById('daysHistogram').innerHTML = dayBins.map((b, i) => {
-    const h = (dayCounts[i] / dayMax) * 100;
+    const h   = (dayCounts[i] / dayMax) * 100;
     const cls = b.min >= 90 ? 'contrarian' : b.max <= 30 ? 'uptrend' : '';
     return `<div class="hist-bar ${cls}" style="height: ${h}%;"><div class="count">${dayCounts[i]}</div></div>`;
   }).join('');
   document.getElementById('daysAxis').innerHTML = dayBins.map(b => `<span>${b.label}d</span>`).join('');
 
+  // Movers
   const sortedByDd = valid.slice().sort((a, b) => a.metrics.drawdown - b.metrics.drawdown);
   document.getElementById('losersList').innerHTML = sortedByDd.slice(0, 8).map(r => `
     <div class="mover-row">
@@ -917,6 +1317,200 @@ function renderDistribution(rows) {
       <div class="nm">${r.name}</div>
       <div class="vl ${r.metrics.drawdown > -0.05 ? 'pos' : ''}">${(r.metrics.drawdown * 100).toFixed(1)}%</div>
     </div>`).join('');
+}
+
+// =====================================================
+// ROTATION QUADRANT — score (y) vs 12m return (x)
+// =====================================================
+function renderQuadrant(valid) {
+  const svg    = document.getElementById('quadrantSvg');
+  const points = valid.filter(r => r.metrics.ret12m !== null && r.eval);
+  if (points.length === 0) { svg.innerHTML = ''; return; }
+
+  const W = 900, H = 480;
+  const padL = 60, padR = 30, padT = 40, padB = 50;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const xMin = -0.60, xMax = 0.60;
+  const yMin = -0.3,  yMax = 3.3;
+
+  const xScale = v => padL + ((v - xMin) / (xMax - xMin)) * plotW;
+  const yScale = v => padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+  let svgContent = '';
+
+  // Grid and axis
+  for (let s = 0; s <= 3; s++) {
+    const y = yScale(s);
+    svgContent += `<line class="q-grid-line" x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" />`;
+    svgContent += `<text class="q-axis-label" x="${padL - 10}" y="${y + 4}" text-anchor="end">${s}</text>`;
+  }
+  [-0.40, -0.20, 0, 0.20, 0.40].forEach(v => {
+    const x      = xScale(v);
+    const isZero = v === 0;
+    svgContent += `<line class="${isZero ? 'q-axis-line' : 'q-grid-line'}" x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" />`;
+    svgContent += `<text class="q-axis-label" x="${x}" y="${H - padB + 18}" text-anchor="middle">${(v * 100).toFixed(0)}%</text>`;
+  });
+
+  svgContent += `<text class="q-axis-label" x="${padL}" y="${H - padB + 38}" text-anchor="start">12-Month Return →</text>`;
+  svgContent += `<text class="q-axis-label" x="${padL - 45}" y="${padT + plotH / 2}" transform="rotate(-90 ${padL - 45} ${padT + plotH / 2})" text-anchor="middle">Contrarian Score</text>`;
+
+  // Zone labels
+  svgContent += `<text class="q-zone-label" x="${xScale(0.45)}"  y="${yScale(0.5)}"  text-anchor="middle">Pure Momentum</text>`;
+  svgContent += `<text class="q-zone-label" x="${xScale(-0.45)}" y="${yScale(2.7)}"  text-anchor="middle">Contrarian Setup</text>`;
+  svgContent += `<text class="q-zone-label" x="${xScale(-0.45)}" y="${yScale(0.5)}"  text-anchor="middle">Falling Knife</text>`;
+  svgContent += `<text class="q-zone-label" x="${xScale(0.45)}"  y="${yScale(2.7)}"  text-anchor="middle">Turning Up</text>`;
+
+  // Dots with deterministic jitter
+  points.forEach(r => {
+    const ret   = Math.max(xMin, Math.min(xMax, r.metrics.ret12m));
+    const score = r.eval.score;
+    let h = 0;
+    for (let j = 0; j < r.ticker.length; j++) h = (h * 31 + r.ticker.charCodeAt(j)) | 0;
+    const jitterY = ((h % 100) / 100 - 0.5) * 0.4;
+    const x = xScale(ret);
+    const y = yScale(score + jitterY);
+
+    let cls = 'q-dot-mixed';
+    if (score >= 2 && ret <= 0)        cls = 'q-dot-contra';
+    else if (score === 0 && ret >= 0.20) cls = 'q-dot-momentum';
+    else if (score < 2 && ret <= -0.20) cls = 'q-dot-falling';
+
+    svgContent += `<circle class="q-dot ${cls}" cx="${x}" cy="${y}" r="5">
+      <title>${r.ticker} — ${r.name}\nScore: ${score}/3 · 12m return: ${(ret * 100).toFixed(1)}%</title>
+    </circle>`;
+
+    const shouldLabel = (cls === 'q-dot-momentum' && ret >= 0.30) ||
+                        (cls === 'q-dot-contra') ||
+                        (cls === 'q-dot-falling' && ret <= -0.35);
+    if (shouldLabel) {
+      svgContent += `<text class="q-label" x="${x + 7}" y="${y + 3}">${r.ticker}</text>`;
+    }
+  });
+
+  svg.innerHTML = svgContent;
+}
+
+// =====================================================
+// RETURN DISTRIBUTION BY SCORE
+// =====================================================
+function renderReturnDistribution(valid) {
+  const grid = document.getElementById('retDistGrid');
+
+  const buckets = [0, 1, 2, 3].map(s => ({
+    score: s,
+    items: valid.filter(r => r.eval && r.eval.score === s && r.metrics.ret12m !== null),
+  }));
+
+  const labels = {
+    0: 'Score 0/3 · No Setup',
+    1: 'Score 1/3 · DD Only',
+    2: 'Score 2/3 · Watchlist',
+    3: 'Score 3/3 · Contrarian',
+  };
+
+  grid.innerHTML = buckets.map(b => {
+    const n = b.items.length;
+    if (n === 0) {
+      return `<div class="ret-dist-col s${b.score}">
+        <div class="h">${labels[b.score]}</div>
+        <div class="n">—</div>
+        <div style="font-family: var(--mono); font-size: 11px; color: var(--ink-mute); margin-top: 8px;">No ETFs in this bucket</div>
+      </div>`;
+    }
+    const rets   = b.items.map(r => r.metrics.ret12m).sort((a, c) => a - c);
+    const median = rets[Math.floor(rets.length / 2)];
+    const mean   = rets.reduce((a, c) => a + c, 0) / rets.length;
+    const min    = rets[0];
+    const max    = rets[rets.length - 1];
+
+    const binCount = 5;
+    const binSize  = (max - min) / binCount || 0.01;
+    const bins     = new Array(binCount).fill(0);
+    rets.forEach(r => {
+      const idx = Math.min(binCount - 1, Math.max(0, Math.floor((r - min) / binSize)));
+      bins[idx]++;
+    });
+    const binMax   = Math.max(...bins, 1);
+    const miniBars = bins.map((c, i) => {
+      const cellMid = min + (i + 0.5) * binSize;
+      const cls = cellMid > 0 ? 'pos' : cellMid < 0 ? 'neg' : '';
+      return `<div class="ret-mini-bar ${cls}" style="height: ${(c / binMax) * 100}%;"></div>`;
+    }).join('');
+
+    const fmtPct = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
+    const cls    = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
+
+    return `<div class="ret-dist-col s${b.score}">
+      <div class="h">${labels[b.score]}</div>
+      <div class="n">${n} <span style="font-size: 12px; color: var(--ink-mute); font-family: var(--mono); font-weight: 400;">ETFs</span></div>
+      <div class="ret-mini-bars">${miniBars}</div>
+      <div class="stat-line"><span class="lab">Median 12m</span><span class="v ${cls(median)}">${fmtPct(median)}</span></div>
+      <div class="stat-line"><span class="lab">Mean 12m</span><span class="v ${cls(mean)}">${fmtPct(mean)}</span></div>
+      <div class="stat-line"><span class="lab">Best</span><span class="v ${cls(max)}">${fmtPct(max)}</span></div>
+      <div class="stat-line"><span class="lab">Worst</span><span class="v ${cls(min)}">${fmtPct(min)}</span></div>
+    </div>`;
+  }).join('');
+}
+
+// =====================================================
+// ROTATION PAIRS
+// =====================================================
+function renderRotationPairs(valid) {
+  const wrap = document.getElementById('rotationPairs');
+
+  const momentum = valid
+    .filter(r => r.eval && r.eval.score === 0 && r.metrics.ret12m !== null && r.metrics.ret12m > 0.10)
+    .sort((a, b) => b.metrics.ret12m - a.metrics.ret12m);
+
+  const contra = valid
+    .filter(r => r.eval && r.eval.score >= 2 && r.metrics.ret12m !== null)
+    .sort((a, b) => {
+      if (b.eval.score !== a.eval.score) return b.eval.score - a.eval.score;
+      return a.metrics.drawdown - b.metrics.drawdown;
+    });
+
+  if (momentum.length === 0 || contra.length === 0) {
+    wrap.innerHTML = `<div style="font-family: var(--mono); font-size: 12px; color: var(--ink-mute); padding: 16px 0;">
+      ${momentum.length === 0 ? 'No clear momentum names (score 0, ret > +10%) to fund from. ' : ''}
+      ${contra.length === 0   ? 'No contrarian setups (score ≥ 2) to rotate into. ' : ''}
+      Adjust thresholds or wait for more setups to develop.
+    </div>`;
+    return;
+  }
+
+  const nPairs = Math.min(momentum.length, contra.length, 6);
+  const fmtPct = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
+  const cls    = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
+
+  let html = '';
+  for (let i = 0; i < nPairs; i++) {
+    const from = momentum[i];
+    const to   = contra[i];
+    html += `<div class="pair-row">
+      <div class="pair-side from">
+        <div class="role">Rotate Out · Momentum Source</div>
+        <div class="tk-name"><span class="tk">${from.ticker}</span><span class="nm">${from.name}</span></div>
+        <div class="ret-line">
+          <span>12m: <span class="v ${cls(from.metrics.ret12m)}">${fmtPct(from.metrics.ret12m)}</span></span>
+          <span>DD: <span class="v ${cls(from.metrics.drawdown)}">${fmtPct(from.metrics.drawdown)}</span></span>
+          <span>Score: <span class="v">${from.eval.score}/3</span></span>
+        </div>
+      </div>
+      <div class="pair-arrow">→</div>
+      <div class="pair-side to">
+        <div class="role">Rotate Into · Contrarian Setup</div>
+        <div class="tk-name"><span class="tk">${to.ticker}</span><span class="nm">${to.name}</span></div>
+        <div class="ret-line">
+          <span>12m: <span class="v ${cls(to.metrics.ret12m)}">${fmtPct(to.metrics.ret12m)}</span></span>
+          <span>DD: <span class="v ${cls(to.metrics.drawdown)}">${fmtPct(to.metrics.drawdown)}</span></span>
+          <span>Score: <span class="v">${to.eval.score}/3</span></span>
+        </div>
+      </div>
+    </div>`;
+  }
+  wrap.innerHTML = html;
 }
 
 rerender();
