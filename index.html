@@ -324,6 +324,59 @@
     .quadrant-key { grid-template-columns: 1fr; }
   }
 
+  /* ===== Inspect tab ===== */
+  .inspect-controls { display: flex; gap: 16px; align-items: flex-end; background: var(--bg-card); border: 1px solid var(--rule); padding: 22px 24px; margin-bottom: 24px; }
+  .inspect-controls .ctrl { flex: 1; max-width: 420px; }
+  .inspect-controls select { width: 100%; height: 38px; background: var(--bg); border: 1px solid var(--rule); color: var(--ink); font-family: var(--mono); font-size: 13px; padding: 0 12px; outline: none; cursor: pointer; }
+  .inspect-controls select:focus { border-color: var(--olive); }
+
+  .inspect-card { background: var(--bg-card); border: 1px solid var(--rule); overflow: hidden; }
+  .inspect-head { padding: 28px 32px; border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
+  .inspect-head .ident .tk { font-family: var(--mono); font-size: 13px; letter-spacing: 0.12em; color: var(--olive-deep); font-weight: 700; margin-bottom: 6px; }
+  .inspect-head .ident .nm { font-family: var(--serif); font-weight: 700; font-size: 28px; line-height: 1.15; color: var(--ink); }
+  .inspect-head .ident .price { font-family: var(--mono); font-size: 12px; color: var(--ink-mute); margin-top: 6px; }
+  .inspect-head .score-block { text-align: right; }
+  .inspect-head .score-block .lab { font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-mute); margin-bottom: 8px; }
+  .inspect-head .score-block .num { font-family: var(--serif); font-weight: 700; font-size: 64px; line-height: 1; letter-spacing: -0.02em; }
+  .inspect-head .score-block .num.s3 { color: var(--sage-deep); }
+  .inspect-head .score-block .num.s2 { color: var(--olive-deep); }
+  .inspect-head .score-block .num.s1 { color: var(--ink-mute); }
+  .inspect-head .score-block .num.s0 { color: var(--ink-faint); }
+  .inspect-head .score-block .verdict { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); margin-top: 6px; font-weight: 600; }
+
+  .inspect-conditions { padding: 28px 32px; display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .cond-row { background: var(--bg); border-left: 3px solid var(--rule); padding: 18px 22px; }
+  .cond-row.met { border-left-color: var(--sage); }
+  .cond-row.gated { border-left-color: var(--olive); }
+  .cond-row .cond-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 10px; }
+  .cond-row .cond-title { font-family: var(--serif); font-weight: 700; font-size: 16px; color: var(--ink); }
+  .cond-row .cond-title .tag { font-family: var(--mono); font-size: 10px; color: var(--olive); margin-right: 8px; letter-spacing: 0.05em; }
+  .cond-row .cond-status { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; padding: 3px 10px; border: 1px solid currentColor; border-radius: 3px; white-space: nowrap; }
+  .cond-row .cond-status.pass { color: var(--sage-deep); }
+  .cond-row .cond-status.fail { color: var(--ink-faint); }
+  .cond-row .cond-status.gated { color: var(--olive-deep); }
+  .cond-row .cond-rule { font-family: var(--mono); font-size: 11px; color: var(--ink-mute); margin-bottom: 8px; }
+  .cond-row .cond-actual { font-family: var(--serif); font-size: 14px; color: var(--ink-soft); line-height: 1.6; }
+  .cond-row .cond-actual b { color: var(--ink); font-weight: 700; }
+  .cond-row .cond-actual .pos { color: var(--sage-deep); font-weight: 700; }
+  .cond-row .cond-actual .neg { color: var(--rust-deep); font-weight: 700; }
+  .cond-row .cond-note { font-family: var(--mono); font-size: 11px; color: var(--olive-deep); margin-top: 8px; font-style: italic; }
+
+  .inspect-context { padding: 22px 32px 28px; border-top: 1px solid var(--rule); background: var(--bg); }
+  .inspect-context .ctx-title { font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-mute); margin-bottom: 14px; }
+  .ctx-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .ctx-cell { padding: 12px 14px; background: var(--bg-card); border-left: 2px solid var(--rule); }
+  .ctx-cell .k { font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-mute); margin-bottom: 6px; }
+  .ctx-cell .v { font-family: var(--serif); font-weight: 700; font-size: 16px; color: var(--ink); }
+  .ctx-cell .v.pos { color: var(--sage-deep); }
+  .ctx-cell .v.neg { color: var(--rust-deep); }
+
+  @media (max-width: 900px) {
+    .ctx-grid { grid-template-columns: 1fr 1fr; }
+    .inspect-head { flex-direction: column; }
+    .inspect-head .score-block { text-align: left; }
+  }
+
   .method-card { background: var(--bg-card); border: 1px solid var(--rule); padding: 36px 44px; max-width: 900px; }
   .method-card h2 { font-family: var(--serif); font-weight: 700; font-size: 28px; margin-bottom: 8px; }
   .method-card .lede { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); margin-bottom: 28px; line-height: 1.6; }
@@ -359,6 +412,7 @@
   <div class="tabs">
     <button class="tab active" data-tab="dashboard">Dashboard</button>
     <button class="tab" data-tab="distribution">Distribution</button>
+    <button class="tab" data-tab="inspect">Inspect ETF</button>
     <button class="tab" data-tab="methodology">Methodology</button>
   </div>
 
@@ -571,6 +625,27 @@
     </div>
   </div>
 
+  <!-- INSPECT TAB -->
+  <div class="tab-panel" id="panel-inspect">
+    <div class="inspect-controls">
+      <div class="ctrl">
+        <label>Select ETF</label>
+        <select id="inspectSelect">
+          <option value="">— choose a ticker —</option>
+        </select>
+      </div>
+      <div style="font-family: var(--mono); font-size: 11px; color: var(--ink-mute); padding-bottom: 10px;">
+        Pick any ticker from the universe to see its score and exactly why each condition passed or failed.
+      </div>
+    </div>
+    <div id="inspectContent">
+      <div class="dist-card empty">
+        <div class="big">No scan yet</div>
+        <div class="sub">Run a scan, then pick a ticker to inspect</div>
+      </div>
+    </div>
+  </div>
+
   <!-- METHODOLOGY TAB -->
   <div class="tab-panel" id="panel-methodology">
     <div class="method-card">
@@ -744,6 +819,7 @@ const state = {
   sortDir: 'asc',
   universe: DEFAULT_UNIVERSE.slice(),
   expanded: new Set(),
+  inspectTicker: '',
 };
 
 const ddInput    = document.getElementById('ddInput');
@@ -831,6 +907,154 @@ function rerender() {
   renderComposites(rows);
   renderScanner(rows);
   renderDistribution(rows);
+  renderInspect(rows, thresholds);
+}
+
+document.getElementById('inspectSelect').addEventListener('change', (e) => {
+  state.inspectTicker = e.target.value;
+  rerender();
+});
+
+// =====================================================
+// INSPECT
+// =====================================================
+function renderInspect(rows, t) {
+  const select  = document.getElementById('inspectSelect');
+  const content = document.getElementById('inspectContent');
+
+  const opts = ['<option value="">— choose a ticker —</option>']
+    .concat(state.universe.map(u =>
+      `<option value="${u.t}" ${state.inspectTicker === u.t ? 'selected' : ''}>${u.t} — ${u.n}</option>`
+    ));
+  select.innerHTML = opts.join('');
+
+  if (state.results.length === 0) {
+    content.innerHTML = `<div class="dist-card empty">
+      <div class="big">No scan yet</div>
+      <div class="sub">Run a scan, then pick a ticker to inspect</div>
+    </div>`;
+    return;
+  }
+  if (!state.inspectTicker) {
+    content.innerHTML = `<div class="dist-card empty">
+      <div class="big">Pick a ticker</div>
+      <div class="sub">Use the selector above to inspect a specific ETF's score</div>
+    </div>`;
+    return;
+  }
+
+  const r = rows.find(x => x.ticker === state.inspectTicker);
+  if (!r || r.error || !r.metrics) {
+    content.innerHTML = `<div class="dist-card empty">
+      <div class="big">${state.inspectTicker}</div>
+      <div class="sub">No data — this ticker wasn't loaded in the last scan, or fetch failed</div>
+    </div>`;
+    return;
+  }
+
+  const m = r.metrics;
+  const e = r.eval;
+  const fmtPct = v => v === null || v === undefined ? '—' : ((v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%');
+  const cls    = v => v === null || v === undefined ? '' : (v > 0 ? 'pos' : v < 0 ? 'neg' : '');
+
+  const ddPct    = (m.drawdown * 100).toFixed(1);
+  const rangePct = (m.rangeRatio * 100).toFixed(1);
+  const ddThresh = (t.dd * 100).toFixed(0);
+  const rangeThresh = (t.range * 100).toFixed(0);
+
+  const verdict = e.score === 3 ? 'Full contrarian setup'
+                : e.score === 2 ? 'Watchlist candidate'
+                : e.score === 1 ? 'Partial · only drawdown'
+                : 'No setup';
+
+  // C1: drawdown
+  const c1Status = e.c1 ? 'pass' : 'fail';
+  const c1Met    = e.c1 ? 'met' : '';
+  const c1Actual = e.c1
+    ? `Down <span class="neg">${ddPct}%</span> from 3-year peak of $${m.peak3y.toFixed(2)} — deeper than the <b>${ddThresh}%</b> minimum, so this asset has been meaningfully punished.`
+    : `Only down <span class="neg">${ddPct}%</span> from 3-year peak of $${m.peak3y.toFixed(2)} — shallower than the <b>${ddThresh}%</b> minimum. Discretionary holders haven't capitulated yet.`;
+
+  // C2: days since 252d low
+  let c2Status, c2Class, c2Note = '';
+  if (e.c2) { c2Status = 'pass'; c2Class = 'met'; }
+  else if (e.c2_raw) { c2Status = 'gated'; c2Class = 'gated'; c2Note = 'Raw condition true, but gated because C1 failed (no meaningful drawdown to recover from).'; }
+  else { c2Status = 'fail'; c2Class = ''; }
+  const c2StatusLabel = c2Status === 'pass' ? 'PASS' : c2Status === 'gated' ? 'GATED' : 'FAIL';
+  const c2Actual = e.c2_raw
+    ? `Last visit to the 252-day low was <b>${m.daysSinceLow} days ago</b> — beyond the <b>${t.days}-day</b> minimum. Selling pressure has had time to exhaust.`
+    : `Last 252-day low was just <b>${m.daysSinceLow} days ago</b> — short of the <b>${t.days}-day</b> minimum. Sellers may not be done.`;
+
+  // C3: range compression
+  let c3Status, c3Class, c3Note = '';
+  if (e.c3) { c3Status = 'pass'; c3Class = 'met'; }
+  else if (e.c3_raw) { c3Status = 'gated'; c3Class = 'gated'; c3Note = 'Raw condition true, but gated because C1 failed (tight range without a drawdown is just a quiet uptrend).'; }
+  else { c3Status = 'fail'; c3Class = ''; }
+  const c3StatusLabel = c3Status === 'pass' ? 'PASS' : c3Status === 'gated' ? 'GATED' : 'FAIL';
+  const c3Actual = e.c3_raw
+    ? `6-month range is <b>${rangePct}%</b> of average price (high $${m.high6m.toFixed(2)} vs low $${m.low6m.toFixed(2)}) — below the <b>${rangeThresh}%</b> ceiling. Volatility is compressing — Wyckoff accumulation zone.`
+    : `6-month range is <b>${rangePct}%</b> of average price (high $${m.high6m.toFixed(2)} vs low $${m.low6m.toFixed(2)}) — wider than the <b>${rangeThresh}%</b> ceiling. Still too volatile to be a base.`;
+
+  content.innerHTML = `
+    <div class="inspect-card">
+      <div class="inspect-head">
+        <div class="ident">
+          <div class="tk">${r.ticker}</div>
+          <div class="nm">${r.name}</div>
+          <div class="price">Last close: $${m.price.toFixed(2)} · 3Y peak: $${m.peak3y.toFixed(2)}</div>
+        </div>
+        <div class="score-block">
+          <div class="lab">Composite Score</div>
+          <div class="num s${e.score}">${e.score}<span style="font-size: 28px; color: var(--ink-mute);">/3</span></div>
+          <div class="verdict">${verdict}</div>
+        </div>
+      </div>
+
+      <div class="inspect-conditions">
+        <div class="cond-row ${c1Met}">
+          <div class="cond-head">
+            <div class="cond-title"><span class="tag">C1</span>Drawdown from 3-Year High</div>
+            <div class="cond-status ${c1Status}">${e.c1 ? 'PASS' : 'FAIL'}</div>
+          </div>
+          <div class="cond-rule">Rule: drawdown ≤ −${ddThresh}% (gating condition for C2 and C3)</div>
+          <div class="cond-actual">${c1Actual}</div>
+        </div>
+
+        <div class="cond-row ${c2Class}">
+          <div class="cond-head">
+            <div class="cond-title"><span class="tag">C2</span>No New 252-Day Low for ${t.days}+ Days</div>
+            <div class="cond-status ${c2Status}">${c2StatusLabel}</div>
+          </div>
+          <div class="cond-rule">Rule: days since last 252-day low ≥ ${t.days}</div>
+          <div class="cond-actual">${c2Actual}</div>
+          ${c2Note ? `<div class="cond-note">${c2Note}</div>` : ''}
+        </div>
+
+        <div class="cond-row ${c3Class}">
+          <div class="cond-head">
+            <div class="cond-title"><span class="tag">C3</span>6-Month Range Compression</div>
+            <div class="cond-status ${c3Status}">${c3StatusLabel}</div>
+          </div>
+          <div class="cond-rule">Rule: (6m high − 6m low) / 6m avg &lt; ${rangeThresh}%</div>
+          <div class="cond-actual">${c3Actual}</div>
+          ${c3Note ? `<div class="cond-note">${c3Note}</div>` : ''}
+        </div>
+      </div>
+
+      <div class="inspect-context">
+        <div class="ctx-title">Trend & Return Context (not part of score)</div>
+        <div class="ctx-grid">
+          <div class="ctx-cell"><div class="k">12m Return</div><div class="v ${cls(m.ret12m)}">${fmtPct(m.ret12m)}</div></div>
+          <div class="ctx-cell"><div class="k">6m Return</div><div class="v ${cls(m.ret6m)}">${fmtPct(m.ret6m)}</div></div>
+          <div class="ctx-cell"><div class="k">3m Return</div><div class="v ${cls(m.ret3m)}">${fmtPct(m.ret3m)}</div></div>
+          <div class="ctx-cell"><div class="k">1m Return</div><div class="v ${cls(m.ret1m)}">${fmtPct(m.ret1m)}</div></div>
+          <div class="ctx-cell"><div class="k">vs 50DMA</div><div class="v ${cls(m.dist50dma)}">${fmtPct(m.dist50dma)}</div></div>
+          <div class="ctx-cell"><div class="k">vs 200DMA</div><div class="v ${cls(m.dist200dma)}">${fmtPct(m.dist200dma)}</div></div>
+          <div class="ctx-cell"><div class="k">50DMA Slope (20d)</div><div class="v ${cls(m.slope50dma)}">${fmtPct(m.slope50dma)}</div></div>
+          <div class="ctx-cell"><div class="k">Days Since 252D Low</div><div class="v">${m.daysSinceLow}d</div></div>
+        </div>
+      </div>
+    </div>
+  `;
 }
 
 // =====================================================
